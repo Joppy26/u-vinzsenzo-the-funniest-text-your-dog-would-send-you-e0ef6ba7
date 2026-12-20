@@ -13,17 +13,25 @@ from pathlib import Path
 # vacuum allowed to eat floor food, and an AirPod buried to grow a tree.
 # The rotisserie-chicken confession won for its concrete setup and twist;
 # it was then revised once to add the nine-second surrender and the
-# bones-in-the-shoe aftermath.
+# bones-in-the-shoe aftermath. A later revision pass used the spare
+# characters under the 160 limit to add "new record." after the timing:
+# the dog is not just confessing, it is faintly proud of lasting that
+# long, which sharpens the surrender beat without touching the twist.
 LINE = (
     "u left a whole rotisserie chicken on the counter and said 'be good.' "
-    "i lasted 9 seconds. i am only a man (dog). "
+    "i lasted 9 seconds. new record. i am only a man (dog). "
     "the bones are in ur shoe. sorry"
 )
 
 
 def main() -> None:
     assert "\n" not in LINE and "\r" not in LINE, "entry must be one line"
-    assert 1 <= len(LINE) + 1 <= 160, "entry plus newline must be <= 160 chars"
+    assert LINE == LINE.strip() and LINE, "entry must not pad with whitespace"
+    # Check the limit in bytes as written, not just characters, so a
+    # future non-ASCII edit cannot silently push the file over 160.
+    assert 1 <= len((LINE + "\n").encode("utf-8")) <= 160, (
+        "entry plus newline must be <= 160 bytes"
+    )
 
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
